@@ -1,11 +1,11 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Money Tracker</title>
 <meta name="claude:search" content="A personal finance dashboard in Canadian dollars. Track income, expenses, accounts, transfers, bank statement import and budgets, with charts and a calendar. A budgeting and money manager app.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef2f3;--card:#fff;--ink:#102a33;--mut:#5d737b;--line:#dbe4e6;--acc:#0b6e69;--in:#14804a;--out:#c2413b;--tr:#3563c9;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c191e;--card:#132830;--ink:#e6f0f1;--mut:#93abb2;--line:#26414a;--acc:#3cc4b4;--in:#4fd18b;--out:#ff847c;--tr:#85a8ff;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0c191e;--card:#132830;--ink:#e6f0f1;--mut:#93abb2;--line:#26414a;--acc:#3cc4b4;--in:#4fd18b;--out:#ff847c;--tr:#85a8ff;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Inter',system-ui,sans-serif;font-variant-numeric:lining-nums}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif;font-variant-numeric:lining-nums}
 nav{position:fixed;top:0;bottom:0;left:0;width:200px;background:#0d2f36;padding:20px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 nav b{color:#fff;font-size:20px;padding:0 10px 14px}nav a{color:#bcd3d6;text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}nav a.on,nav a:hover{background:#1b4a53;color:#fff}
 main{margin-left:200px;padding:24px;max-width:1300px}h1{margin:0;font-size:24px}h2{font-size:15px;margin:0 0 10px}
@@ -27,6 +27,11 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #app>.row,#app>button{margin-top:12px}#app>.row:first-child{margin-top:0}
 h1,h2,.big{letter-spacing:-.025em}
+body{font-size:16px;min-height:100vh;background:radial-gradient(900px 600px at 15% 0,color-mix(in srgb,var(--acc) 22%,transparent),transparent),radial-gradient(800px 600px at 100% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent),var(--bg) fixed}
+nav{top:12px;bottom:12px;left:12px;width:240px;border-radius:24px;padding:24px 12px;gap:4px}nav b{font-size:24px}nav a{padding:11px 14px;border-radius:999px;font-size:17px;font-weight:600}
+main{margin-left:264px;max-width:none;padding:12px 24px 32px 12px}h1{font-size:40px;margin-top:22px}h2{font-size:18px}.big{font-size:36px}.card{padding:22px}.top{justify-content:flex-end;padding:14px 22px;gap:16px}
+.grid{gap:18px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.stats{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.item{padding:13px 0}button,input,select{padding:10px 16px}#app>.card{margin-top:18px}
+@media(max-width:760px){nav{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}nav a{font-size:15px}main{margin:0;padding:12px 12px 90px}h1{font-size:30px}.big{font-size:28px}}
 </style></head><body><nav id="nav"></nav><main id="app"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script>
 const KEY='ledgerline1',$=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,10);
@@ -148,7 +153,7 @@ $('#no').onclick=()=>d.close();d.onclose=()=>d.className='';d.querySelector('for
 function addRows(rows,acct,keep){let delta=0;rows.forEach(r=>{const cat=['income','expense'].includes(r.type)?r.cat:'';S.tx.push({id:uid(),type:r.type,amt:Math.abs(r.n),date:r.date,name:r.name,cat,acct,to:'',method:'',note:'From statement'});delta+=r.n});if(keep)S.accts.find(a=>a.id==acct).start-=delta;return rows.length}
 let last;function render(){acts=[];const p=V[location.hash.slice(1)]&&PAGES[location.hash.slice(1)]?location.hash.slice(1):'dashboard';document.documentElement.dataset.theme=S.theme;
 $('#nav').innerHTML='<b>Money Tracker</b>'+Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" class="${k==p?'on':''}">${v}</a>`).join('');
-if(p!=last){const m=$('#app');m.classList.remove('enter');m.offsetWidth;m.classList.add('enter');last=p;scrollTo(0,0)}$('#app').innerHTML=`<div class="row sp"><h1>${PAGES[p]}</h1>${btn('Light / dark',()=>{const dark=S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;S.theme=dark?'light':'dark';save();render()})}</div>${S.sample?'<p class="mut">You are viewing sample data. Clear it on the Data page.</p>':''}${V[p]()}`}
+if(p!=last){const m=$('#app');m.classList.remove('enter');m.offsetWidth;m.classList.add('enter');last=p;scrollTo(0,0)}$('#app').innerHTML=`<div class="card top row"><span class="mut">${dm(today())}</span>${btn('Light / dark',()=>{const dark=S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;S.theme=dark?'light':'dark';save();render()})}</div><h1>${p=='dashboard'?'Welcome, Ali':PAGES[p]}</h1>${p=='dashboard'?`<p class="mut">${new Date().toLocaleDateString('en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p>`:''}${S.sample?'<p class="mut">You are viewing sample data. Clear it on the Data page.</p>':''}${V[p]()}`}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]'),t=e.target.closest('[data-t]');if(a)acts[a.dataset.a]();if(t)toast(t.dataset.t)});
 document.addEventListener('change',e=>{const{id,value,files}=e.target;if(e.target.closest('dialog'))return;if(id=='stmt'){files[0]&&upload(files[0]);e.target.value='';return}
 if(id=='per')per=value;else if(id=='from'||id=='to'){const d=pd(value);if(!d)return toast('Use DD/MM/YYYY.');id=='from'?from=d:to=d}else if(id in F)F[id]=value;
